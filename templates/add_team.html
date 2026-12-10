@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Register Rescue Team | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Tactical Response Units &middot; Operational Readiness</p>
+        <h1>Register Rescue Team</h1>
+        <p class="muted">Add specialized disaster management personnel and rescue battalions to the fleet.</p>
+    </div>
+</section>
+
+<form class="form-card" method="POST" action="{{ url_for('add_team') }}">
+    <div class="form-grid">
+        <label>
+            Team Name *
+            <input type="text" name="team_name" required placeholder="e.g. Coastal Rapid Evacuation Team" value="{{ request.form.get('team_name', '') }}">
+        </label>
+
+        <label>
+            Team Leader Name *
+            <input type="text" name="leader_name" required placeholder="e.g. Inspector Ramesh Nair" value="{{ request.form.get('leader_name', '') }}">
+        </label>
+
+        <label>
+            Number of Personnel *
+            <input type="number" name="members_count" min="1" max="100" required value="{{ request.form.get('members_count', '8') }}">
+        </label>
+
+        <label>
+            Tactical Specialization *
+            <select name="specialization" required>
+                <option value="Flood Rescue">Flood Rescue</option>
+                <option value="Medical Assistance">Medical Assistance</option>
+                <option value="Fire and Safety">Fire and Safety</option>
+                <option value="Landslide Rescue">Landslide Rescue</option>
+                <option value="Search and Recovery">Search and Recovery</option>
+                <option value="Emergency Transportation">Emergency Transportation</option>
+            </select>
+        </label>
+
+        <label>
+            Emergency Contact Number
+            <input type="text" name="contact_number" placeholder="+91 98765 43210" value="{{ request.form.get('contact_number', '') }}">
+        </label>
+
+        <label>
+            Deployment Base / Location
+            <input type="text" name="current_location" placeholder="e.g. Central Command Post, Sector 1" value="{{ request.form.get('current_location', 'Central Command HQ') }}">
+        </label>
+
+        <label class="wide">
+            Readiness Status
+            <select name="status">
+                <option value="Available" selected>Available</option>
+                <option value="Deployed">Deployed</option>
+                <option value="On Standby">On Standby</option>
+                <option value="Maintenance">Maintenance</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('teams') }}">Cancel</a>
+        <button class="button primary" type="submit">Register Rescue Unit</button>
+    </div>
+</form>
+
+{% endblock %}

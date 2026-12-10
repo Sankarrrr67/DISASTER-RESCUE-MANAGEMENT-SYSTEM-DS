@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Rescue History | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Mission Operations Log &middot; LIFO Session Stack</p>
+        <h1>Rescue History &amp; Mission Operations</h1>
+        <p class="muted">
+            Permanent operational records of executed rescue operations alongside live in-memory LIFO action auditing.
+        </p>
+    </div>
+    <div class="status-pill">
+        <span></span> {{ total_operations }} Historical Operations Recorded
+    </div>
+</section>
+
+<!-- Summary Statistics Cards -->
+<section style="margin-bottom: 25px;">
+    <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+        
+        <div class="stat-card teal">
+            <span class="stat-label">Total Missions Executed</span>
+            <strong>{{ total_operations }}</strong>
+            <small>Documented rescue operations</small>
+        </div>
+
+        <div class="stat-card coral">
+            <span class="stat-label">Total Individuals Rescued</span>
+            <strong>{{ total_rescued }}</strong>
+            <small>Persons safely evacuated/treated</small>
+        </div>
+
+        <div class="stat-card amber">
+            <span class="stat-label">Mission Success Rate</span>
+            <strong>{{ success_rate }}%</strong>
+            <small>Positive operational outcomes</small>
+        </div>
+
+        <div class="stat-card blue">
+            <span class="stat-label">Session Stack Actions</span>
+            <strong>{{ history|length }}</strong>
+            <small>LIFO in-memory recorded actions</small>
+        </div>
+
+    </div>
+</section>
+
+<!-- Filter Toolbar for Operations -->
+<section class="filter-toolbar">
+    <form class="filter-form" method="GET" action="{{ url_for('rescue_history_page') }}">
+        <div class="search-box">
+            <input type="text" name="search" placeholder="Search operation code, victim, team, location, disaster..." value="{{ search_query }}">
+        </div>
+
+        <select name="outcome">
+            <option value="">All Mission Outcomes</option>
+            {% for oc in outcomes %}
+                <option value="{{ oc }}" {% if outcome_filter == oc %}selected{% endif %}>{{ oc }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="filter-btn">Filter Operations</button>
+        {% if search_query or outcome_filter %}
+            <a href="{{ url_for('rescue_history_page') }}" class="clear-btn">Clear</a>
+        {% endif %}
+
+        <div class="filter-counts">
+            Operations Matching: <strong>{{ pagination.total_items }}</strong>
+        </div>
+    </form>
+</section>
+
+<!-- Permanent Rescue Operations Table -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Operation Code</th>
+                <th>Victim Beneficiary</th>
+                <th>Rescue Unit</th>
+                <th>Disaster &amp; Location</th>
+                <th>Operation Timeline</th>
+                <th>Rescued</th>
+                <th>Resources Utilised</th>
+                <th>Outcome</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in operations %}
+            <tr>
+                <td><span class="code-badge">{{ op.operation_code }}</span></td>
+                <td>
+                    <strong>{{ op.victim_name or 'General Community' }}</strong><br>
+                    <small class="muted">{{ op.victim_id or 'N/A' }}</small>
+                </td>
+                <td>
+                    <strong>{{ op.team_name or 'Field Taskforce' }}</strong><br>
+                    <small class="muted">Leader: {{ op.team_leader or 'Command' }}</small>
+                </td>
+                <td>
+                    <strong>{{ op.disaster_type }}</strong><br>
+                    <small class="muted">{{ op.location }}</small>
+                </td>
+                <td>
+                    <small style="color:#516166;">
+                        <strong>Start:</strong> {{ op.start_time.strftime('%d %b %Y, %H:%M') if op.start_time else 'N/A' }}<br>
+                        <strong>End:</strong> {{ op.completion_time.strftime('%d %b %Y, %H:%M') if op.completion_time else 'N/A' }}
+                    </small>
+                </td>
+                <td style="text-align: center;">
+                    <strong style="color: #147d79; font-size: 15px;">{{ op.people_rescued }}</strong>
+                </td>
+                <td style="max-width: 200px; font-size: 12px; color: #52636b;">
+                    {{ op.resources_utilized or 'Standard Field Rescue Equipment' }}
+                </td>
+                <td>
+                    {% set oc = (op.outcome or 'Successful')|trim|lower %}
+                    {% if oc in ['successful', 'evacuated', 'stabilized'] %}
+                        <span class="tag rescued">{{ op.outcome }}</span>
+                    {% elif oc == 'hospitalized' %}
+                        <span class="tag hospitalised">{{ op.outcome }}</span>
+                    {% else %}
+                        <span class="tag awaiting">{{ op.outcome }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="empty-state">
+                    No completed rescue operations found matching the filter query.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination-wrap">
+        <div class="pagination-info">
+            Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} to {{ [pagination.page * pagination.per_page, pagination.total_items]|min }} of {{ pagination.total_items }} operations
+        </div>
+        <ul class="pagination">
+            <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('rescue_history_page', page=pagination.prev_page, search=search_query, outcome=outcome_filter) }}">&laquo; Prev</a>
+                {% else %}
+                    <span>&laquo; Prev</span>
+                {% endif %}
+            </li>
+
+            {% for p in range(1, pagination.total_pages + 1) %}
+                <li class="{% if p == pagination.page %}active{% endif %}">
+                    {% if p == pagination.page %}
+                        <span>{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url_for('rescue_history_page', page=p, search=search_query, outcome=outcome_filter) }}">{{ p }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('rescue_history_page', page=pagination.next_page, search=search_query, outcome=outcome_filter) }}">Next &raquo;</a>
+                {% else %}
+                    <span>Next &raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- LIFO Stack Demonstration Section -->
+<section style="margin-top: 40px;">
+    <div class="page-heading" style="margin-bottom: 14px;">
+        <div>
+            <h2>LIFO Stack &middot; Recent Session Action Auditing</h2>
+            <p class="muted">
+                Last-In, First-Out (LIFO) stack demonstrating immediate action pushing and rollback tracking during this Flask execution.
+            </p>
+        </div>
+        <span class="tag" style="background:#eef4f7; color:#3975a6; font-size:12px; font-weight:800;">
+            LIFO Stack Size: {{ history|length }}
+        </span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 250px;">Action Type</th>
+                    <th>Audit Details</th>
+                    <th style="width: 140px; text-align: right;">Stack Order</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>
+                        <strong style="color: var(--teal);">&#10003; {{ item.action }}</strong>
+                    </td>
+                    <td style="color: #52636b;">
+                        {{ item.detail }}
+                    </td>
+                    <td style="text-align: right;">
+                        <span class="code-badge">TOP - {{ loop.index0 }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No actions pushed to the LIFO stack in this session yet. Perform an operation (register victim, emergency, or team) to inspect live stack push events.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

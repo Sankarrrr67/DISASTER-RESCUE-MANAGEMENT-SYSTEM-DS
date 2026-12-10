@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Rescue Teams | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Tactical Response Units &middot; Greedy Resource Allocation</p>
+        <h1>Rescue Teams Management</h1>
+        <p class="muted">
+            Field deployment units, operational specializations, and mission readiness status.
+        </p>
+    </div>
+    <a class="button primary" href="{{ url_for('add_team') }}">+ Register Rescue Team</a>
+</section>
+
+<!-- Filter Toolbar -->
+<section class="filter-toolbar">
+    <form class="filter-form" method="GET" action="{{ url_for('teams') }}">
+        <div class="search-box">
+            <input type="text" name="search" placeholder="Search team name, leader, code, base..." value="{{ search_query }}">
+        </div>
+
+        <select name="specialization">
+            <option value="">All Specializations</option>
+            {% for sp in specializations %}
+                <option value="{{ sp }}" {% if specialization_filter == sp %}selected{% endif %}>{{ sp }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="status">
+            <option value="">All Readiness Statuses</option>
+            {% for st in statuses %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="filter-btn">Filter Teams</button>
+        {% if search_query or specialization_filter or status_filter %}
+            <a href="{{ url_for('teams') }}" class="clear-btn">Clear</a>
+        {% endif %}
+
+        <div class="filter-counts">
+            Total Teams: <strong>{{ pagination.total_items }}</strong>
+        </div>
+    </form>
+</section>
+
+<!-- Rescue Teams Table -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Team Code</th>
+                <th>Team Name</th>
+                <th>Team Leader</th>
+                <th>Personnel</th>
+                <th>Specialization</th>
+                <th>Emergency Contact</th>
+                <th>Current Location</th>
+                <th>Assigned Emergency</th>
+                <th>Missions Done</th>
+                <th>Readiness Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for team in teams %}
+            <tr>
+                <td><span class="code-badge">{{ team.team_code or ('TEAM%04d' % team.id) }}</span></td>
+                <td><strong>{{ team.team_name }}</strong></td>
+                <td>{{ team.leader_name }}</td>
+                <td style="text-align: center;"><strong>{{ team.members_count }}</strong></td>
+                <td><span class="tag" style="background: #edf5f2; color: #168b80;">{{ team.specialization }}</span></td>
+                <td>{{ team.contact_number or '+91 98765 43210' }}</td>
+                <td>{{ team.location or team.current_location or 'Main HQ' }}</td>
+                <td>
+                    {% if team.assigned_emergency and team.assigned_emergency != 'None (Standby)' %}
+                        <span class="code-badge">{{ team.assigned_emergency }}</span>
+                    {% else %}
+                        <span class="muted">Standby</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;"><strong>{{ team.completed_missions or 0 }}</strong></td>
+                <td>
+                    {% set st = (team.status or 'Available')|trim|lower %}
+                    {% if st == 'available' %}
+                        <span class="tag available">Available</span>
+                    {% elif st == 'deployed' %}
+                        <span class="tag deployed">Deployed</span>
+                    {% elif 'standby' in st %}
+                        <span class="tag on-standby">On Standby</span>
+                    {% else %}
+                        <span class="tag maintenance">{{ team.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" class="empty-state">
+                    No rescue teams found matching the specified filter criteria.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination-wrap">
+        <div class="pagination-info">
+            Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} to {{ [pagination.page * pagination.per_page, pagination.total_items]|min }} of {{ pagination.total_items }} teams
+        </div>
+        <ul class="pagination">
+            <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('teams', page=pagination.prev_page, search=search_query, specialization=specialization_filter, status=status_filter) }}">&laquo; Prev</a>
+                {% else %}
+                    <span>&laquo; Prev</span>
+                {% endif %}
+            </li>
+
+            {% for p in range(1, pagination.total_pages + 1) %}
+                <li class="{% if p == pagination.page %}active{% endif %}">
+                    {% if p == pagination.page %}
+                        <span>{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url_for('teams', page=p, search=search_query, specialization=specialization_filter, status=status_filter) }}">{{ p }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('teams', page=pagination.next_page, search=search_query, specialization=specialization_filter, status=status_filter) }}">Next &raquo;</a>
+                {% else %}
+                    <span>Next &raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

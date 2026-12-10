@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Log Emergency | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Emergency Dispatch &middot; FIFO Queue Ingestion</p>
+        <h1>Log Distress Call</h1>
+        <p class="muted">Register incoming distress calls for priority triaging and tactical unit assignment.</p>
+    </div>
+</section>
+
+<form class="form-card" method="POST" action="{{ url_for('add_emergency') }}">
+    <div class="form-grid">
+        <label>
+            Requester Name *
+            <input type="text" name="requester_name" required placeholder="e.g. Captain Arvind Rao" value="{{ request.form.get('requester_name', '') }}">
+        </label>
+
+        <label>
+            Connected Victim ID (Optional)
+            <input type="text" name="victim_id" placeholder="e.g. VIC0004" value="{{ request.form.get('victim_id', '') }}">
+        </label>
+
+        <label>
+            Incident Location *
+            <input type="text" name="location" required placeholder="e.g. Sector 2, Hillside Slope, Landslide Zone" value="{{ request.form.get('location', '') }}">
+        </label>
+
+        <label>
+            Emergency Type *
+            <select name="emergency_type" required>
+                <option value="Flood Evacuation">Flood Evacuation</option>
+                <option value="Landslide Rescue">Landslide Rescue</option>
+                <option value="Structure Collapse">Structure Collapse</option>
+                <option value="Medical Trauma">Medical Trauma</option>
+                <option value="Cyclone Relief">Cyclone Relief</option>
+                <option value="Fire Hazard">Fire Hazard</option>
+            </select>
+        </label>
+
+        <label>
+            Triage Priority *
+            <select name="priority" required>
+                <option value="Critical">Critical</option>
+                <option value="High" selected>High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+        </label>
+
+        <label>
+            Persons Requiring Assistance *
+            <input type="number" name="people_count" min="1" max="1000" required value="{{ request.form.get('people_count', '1') }}">
+        </label>
+
+        <label>
+            Assigned Rescue Team
+            <input type="text" name="assigned_team" placeholder="e.g. Flood Response Alpha or Pending" value="{{ request.form.get('assigned_team', 'Pending Assignment') }}">
+        </label>
+
+        <label>
+            Dispatch Status
+            <select name="status">
+                <option value="Pending" selected>Pending</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+            </select>
+        </label>
+
+        <label class="wide">
+            Situation Description
+            <textarea name="description" rows="4" placeholder="Detail the emergency conditions, water level, blocked roads, or medical urgency...">{{ request.form.get('description', '') }}</textarea>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('emergencies') }}">Cancel</a>
+        <button class="button primary" type="submit">Enqueue Distress Call</button>
+    </div>
+</form>
+
+{% endblock %}

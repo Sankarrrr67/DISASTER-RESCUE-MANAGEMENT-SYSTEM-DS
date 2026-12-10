@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | DRMS Command Centre</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-split-wrapper">
+        <!-- LEFT PANEL: Command Centre Hero & Tactical Visuals -->
+        <aside class="auth-left-panel" aria-label="System Information">
+            <!-- Command Header -->
+            <div class="command-header-badge">
+                <div class="command-logo-wrap" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M12 8v8"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                </div>
+                <div class="command-badge-meta">
+                    <span class="command-badge-tag">DRMS Command Centre</span>
+                    <span class="command-badge-status">
+                        <span class="status-dot-pulse"></span>
+                        Operational Telemetry Online
+                    </span>
+                </div>
+            </div>
+
+            <!-- Central Hero Content -->
+            <div class="command-hero-content">
+                <span class="hero-eyebrow">Emergency Operations Platform</span>
+                <h1 class="hero-title">DISASTER RESCUE<br><span>MANAGEMENT SYSTEM</span></h1>
+                <p class="hero-tagline">&ldquo;Coordinating Response. Protecting Lives.&rdquo;</p>
+                <p class="hero-desc">
+                    An integrated emergency operations centre orchestrating multi-agency disaster triage,
+                    algorithmic resource deployment, and rapid rescue team logistics across critical incident zones.
+                </p>
+
+                <!-- Tactical Radar / Map Visualization -->
+                <div class="tactical-viz-container" aria-hidden="true">
+                    <div class="tactical-viz-header">
+                        <span class="viz-title">Active Sector Telemetry</span>
+                        <span class="viz-coords">SECTOR 04 &middot; 12.9716&deg; N, 77.5946&deg; E</span>
+                    </div>
+                    <svg class="tactical-map-art" viewBox="0 0 460 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                                <stop offset="60%" stop-color="#2563eb" stop-opacity="0.1"/>
+                                <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Grid Lines -->
+                        <line x1="0" y1="30" x2="460" y2="30" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+                        <line x1="0" y1="60" x2="460" y2="60" stroke="#1e293b" stroke-width="1"/>
+                        <line x1="0" y1="90" x2="460" y2="90" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+                        <line x1="115" y1="0" x2="115" y2="120" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+                        <line x1="230" y1="0" x2="230" y2="120" stroke="#1e293b" stroke-width="1"/>
+                        <line x1="345" y1="0" x2="345" y2="120" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+
+                        <!-- Radar Target Rings -->
+                        <circle cx="230" cy="60" r="50" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.25"/>
+                        <circle cx="230" cy="60" r="32" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45"/>
+                        <circle cx="230" cy="60" r="16" fill="url(#radarGlow)"/>
+
+                        <!-- Telemetry Nodes -->
+                        <!-- Node 1: Alpha Triage (Critical) -->
+                        <circle cx="160" cy="45" r="4" fill="#ef4444"/>
+                        <circle cx="160" cy="45" r="8" stroke="#ef4444" stroke-width="1" stroke-opacity="0.6"/>
+                        <text x="172" y="49" fill="#fca5a5" font-size="9" font-family="'JetBrains Mono', monospace" font-weight="600">ALPHA &bull; FLOOD ZONE</text>
+
+                        <!-- Node 2: Bravo Response (Active) -->
+                        <circle cx="290" cy="40" r="4" fill="#38bdf8"/>
+                        <circle cx="290" cy="40" r="8" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.6"/>
+                        <text x="302" y="44" fill="#93c5fd" font-size="9" font-family="'JetBrains Mono', monospace" font-weight="600">BRAVO &bull; TEAM 02</text>
+
+                        <!-- Node 3: Gamma Base (Depot) -->
+                        <circle cx="230" cy="85" r="4" fill="#10b981"/>
+                        <circle cx="230" cy="85" r="8" stroke="#10b981" stroke-width="1" stroke-opacity="0.6"/>
+                        <text x="242" y="89" fill="#86efac" font-size="9" font-family="'JetBrains Mono', monospace" font-weight="600">HUB &bull; LOGISTICS</text>
+
+                        <!-- Network Connections -->
+                        <line x1="160" y1="45" x2="230" y2="85" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+                        <line x1="290" y1="40" x2="230" y2="85" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.4"/>
+                    </svg>
+                </div>
+
+                <!-- Tactical Capabilities -->
+                <div class="command-feature-list">
+                    <div class="command-feature-item">
+                        <div class="feature-icon-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Automated Priority Triage</strong> &mdash; Heap-based emergency queueing
+                        </div>
+                    </div>
+                    <div class="command-feature-item">
+                        <div class="feature-icon-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Dynamic Resource Dispatch</strong> &mdash; Knapsack &amp; Dijkstra pathfinding
+                        </div>
+                    </div>
+                    <div class="command-feature-item">
+                        <div class="feature-icon-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Mission Audit Telemetry</strong> &mdash; End-to-end responder operations log
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Telemetry Bar -->
+            <footer class="command-telemetry-bar">
+                <div class="telemetry-item">
+                    <span class="indicator">&bull;</span>
+                    <span>DRMS KERNEL: ONLINE</span>
+                </div>
+                <div class="telemetry-item">
+                    <span>SECURITY: 256-BIT ENCRYPTED</span>
+                </div>
+                <div class="telemetry-item">
+                    <span>SYS_BUILD: v2.4-PRODUCTION</span>
+                </div>
+            </footer>
+        </aside>
+
+        <!-- RIGHT PANEL: Authentication Form Card -->
+        <main class="auth-right-panel">
+            <div class="auth-card">
+                <!-- Card Header -->
+                <div class="auth-card-header">
+                    <div class="card-shield-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <h2 class="auth-card-title">Welcome Back</h2>
+                    <p class="auth-card-subtitle">Sign in to access the DRMS Command Centre</p>
+                </div>
+
+                <!-- Flash Notification Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="auth-alert-container" role="alert">
+                            {% for category, message in messages %}
+                                <div class="auth-alert {{ category }}">
+                                    {% if category == 'success' %}
+                                        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                            <polyline points="22 4 12 14.01 9 11.01"/>
+                                        </svg>
+                                    {% else %}
+                                        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <line x1="12" y1="8" x2="12" y2="12"/>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                        </svg>
+                                    {% endif %}
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Login Form -->
+                <form class="auth-form" method="POST" action="{{ url_for('login') }}">
+                    <!-- Username or Email Field -->
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username or Email</label>
+                        <div class="input-container">
+                            <span class="input-left-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </span>
+                            <input class="auth-input-field"
+                                   id="username"
+                                   name="username"
+                                   type="text"
+                                   autocomplete="username"
+                                   placeholder="Enter username or email"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- Password Field with Show/Hide Toggle -->
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-container">
+                            <span class="input-left-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                            </span>
+                            <input class="auth-input-field has-toggle"
+                                   id="password"
+                                   name="password"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   placeholder="Enter your security password"
+                                   required>
+                            <button type="button"
+                                    class="password-toggle-btn"
+                                    id="togglePasswordBtn"
+                                    aria-label="Show password"
+                                    title="Toggle password visibility">
+                                <!-- Eye Icon (Default) -->
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <!-- Eye-Off Icon (Hidden by default) -->
+                                <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Button -->
+                    <button type="submit" class="auth-submit-btn">
+                        <span>Log In</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Card Footer Navigation -->
+                <p class="auth-card-footer">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">Register here</a>
+                </p>
+
+                <!-- Security Micro-Badge -->
+                <div class="auth-security-meta" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span>Encrypted Command Protocol &middot; Authorized Personnel Only</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            const passwordInput = document.getElementById('password');
+
+            if (toggleBtn && passwordInput) {
+                toggleBtn.addEventListener('click', () => {
+                    const isPassword = passwordInput.type === 'password';
+                    passwordInput.type = isPassword ? 'text' : 'password';
+
+                    const eyeIcon = toggleBtn.querySelector('.eye-icon');
+                    const eyeOffIcon = toggleBtn.querySelector('.eye-off-icon');
+
+                    if (eyeIcon && eyeOffIcon) {
+                        eyeIcon.style.display = isPassword ? 'none' : 'block';
+                        eyeOffIcon.style.display = isPassword ? 'block' : 'none';
+                    }
+
+                    toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+                    toggleBtn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+                    passwordInput.focus();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

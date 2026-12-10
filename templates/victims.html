@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Victim Management | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Custom Linked List Traversal &middot; MySQL Integration</p>
+        <h1>Victim Management</h1>
+        <p class="muted">
+            {{ node_count }} node(s) successfully traversed from the custom Linked List data structure.
+        </p>
+    </div>
+    <a class="button primary" href="{{ url_for('add_victim') }}">+ Register New Victim</a>
+</section>
+
+<!-- Filter Toolbar -->
+<section class="filter-toolbar">
+    <form class="filter-form" method="GET" action="{{ url_for('victims') }}">
+        <div class="search-box">
+            <input type="text" name="search" placeholder="Search name, code, zone, disaster..." value="{{ search_query }}">
+        </div>
+
+        <select name="status">
+            <option value="">All Rescue Statuses</option>
+            {% for s in statuses %}
+                <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="priority">
+            <option value="">All Priorities</option>
+            {% for p in priorities %}
+                <option value="{{ p }}" {% if priority_filter == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="disaster_type">
+            <option value="">All Disaster Types</option>
+            {% for d in disasters %}
+                <option value="{{ d }}" {% if disaster_filter == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="filter-btn">Apply Filters</button>
+        {% if search_query or status_filter or priority_filter or disaster_filter %}
+            <a href="{{ url_for('victims') }}" class="clear-btn">Clear</a>
+        {% endif %}
+
+        <div class="filter-counts">
+            Total Matches: <strong>{{ pagination.total_items }}</strong>
+        </div>
+    </form>
+</section>
+
+<!-- Victims Table -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Victim Code</th>
+                <th>Full Name</th>
+                <th>Age / Gender</th>
+                <th>Contact Number</th>
+                <th>Disaster &amp; Zone</th>
+                <th>Family Members</th>
+                <th>Severity &amp; Medical Condition</th>
+                <th>Priority</th>
+                <th>Rescue Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for victim in victims %}
+            <tr>
+                <td><span class="code-badge">{{ victim.victim_code or ('VIC%04d' % victim.id) }}</span></td>
+                <td><strong>{{ victim.name }}</strong></td>
+                <td>{{ victim.age }} yrs / {{ victim.gender or 'Unspecified' }}</td>
+                <td>{{ victim.contact_number or 'N/A' }}</td>
+                <td>
+                    <strong>{{ victim.disaster_type or 'General' }}</strong><br>
+                    <small class="muted">{{ victim.location }}</small>
+                </td>
+                <td style="text-align: center;"><strong>{{ victim.family_members or 1 }}</strong></td>
+                <td>
+                    <small style="color: #68777d; font-weight:700;">{{ victim.injury_severity or 'Moderate' }}:</small><br>
+                    {{ victim.condition_status }}
+                </td>
+                <td>
+                    {% set pr = (victim.priority or 'medium')|trim|lower %}
+                    {% if pr == 'critical' %}
+                        <span class="priority critical">Critical</span>
+                    {% elif pr == 'high' %}
+                        <span class="priority high">High</span>
+                    {% elif pr == 'medium' %}
+                        <span class="priority medium">Medium</span>
+                    {% else %}
+                        <span class="priority low">Low</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% set st = (victim.status or victim.condition_status or '')|trim|lower %}
+                    {% if 'await' in st %}
+                        <span class="tag awaiting">Awaiting Rescue</span>
+                    {% elif 'progress' in st %}
+                        <span class="tag in-progress">Rescue in Progress</span>
+                    {% elif 'rescued' in st %}
+                        <span class="tag rescued">Rescued</span>
+                    {% elif 'hospit' in st %}
+                        <span class="tag hospitalised">Hospitalised</span>
+                    {% elif 'critical' in st %}
+                        <span class="tag critical">Critical</span>
+                    {% else %}
+                        <span class="tag">{{ victim.status or 'Active' }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('delete_victim', victim_id=victim.id) }}" data-confirm="Are you sure you want to delete victim {{ victim.name }}?">
+                        <button class="text-button danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" class="empty-state">
+                    No victim records found matching the active search/filter criteria.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination-wrap">
+        <div class="pagination-info">
+            Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} to {{ [pagination.page * pagination.per_page, pagination.total_items]|min }} of {{ pagination.total_items }} victims
+        </div>
+        <ul class="pagination">
+            <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('victims', page=pagination.prev_page, search=search_query, status=status_filter, priority=priority_filter, disaster_type=disaster_filter) }}">&laquo; Prev</a>
+                {% else %}
+                    <span>&laquo; Prev</span>
+                {% endif %}
+            </li>
+
+            {% for p in range(1, pagination.total_pages + 1) %}
+                <li class="{% if p == pagination.page %}active{% endif %}">
+                    {% if p == pagination.page %}
+                        <span>{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url_for('victims', page=p, search=search_query, status=status_filter, priority=priority_filter, disaster_type=disaster_filter) }}">{{ p }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('victims', page=pagination.next_page, search=search_query, status=status_filter, priority=priority_filter, disaster_type=disaster_filter) }}">Next &raquo;</a>
+                {% else %}
+                    <span>Next &raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

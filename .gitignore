@@ -1,0 +1,50 @@
+# Environment & secrets
+.env
+
+# Python / Virtualenv / IDE
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.vscode/
+
+# Database backups
+drms_data_backup/
+xampp_innodb_backup/
+xampp_new_drms_ibd_backup/
+corrupted_mysql_db_backup/
+corrupted_bank_db_backup/
+
+# Temporary scratch & old backups
+scratch/
+app_backup.py
+
+# Report documents, unpacked XMLs, and report-generation scripts
+*.docx
+*.pdf
+extracted_*/
+diagram_images/
+diagram_pages/
+rendered_pages/
+screenshots/
+pdf_preview_page1.png
+test_screen.png
+test_render.html
+convert_pdf.py
+generate_clean_diagrams.py
+generate_diagram_html.py
+master_generate.py
+render_all_pages.py
+report_builder_core.py
+section_*.py
+take_all_screenshots.py
+verify_and_convert.py
+verify_report_details.py
+test_capture.py
+test_chrome_shot.py
+test_docx2pdf.py
+test_edge.py
+test_helpers.py
+test_page_count.py
+test_pdf_screen.py

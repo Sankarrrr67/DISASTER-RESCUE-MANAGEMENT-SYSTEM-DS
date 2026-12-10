@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Add Resource | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Supply Inventory &middot; Knapsack Payload Management</p>
+        <h1>Register Supply Resource</h1>
+        <p class="muted">Record critical relief inventory and monitor shortage thresholds.</p>
+    </div>
+</section>
+
+<form class="form-card" method="POST" action="{{ url_for('add_resource') }}">
+    <div class="form-grid">
+        <label>
+            Resource Name *
+            <input type="text" name="resource_name" required placeholder="e.g. Inflatable Rubber Rescue Boats" value="{{ request.form.get('resource_name', '') }}">
+        </label>
+
+        <label>
+            Supply Category *
+            <select name="category" required>
+                <option value="Rations">Rations</option>
+                <option value="Medical">Medical</option>
+                <option value="Water & Sanitation">Water & Sanitation</option>
+                <option value="Shelter & Comfort">Shelter & Comfort</option>
+                <option value="Rescue Equipment">Rescue Equipment</option>
+                <option value="Logistics">Logistics</option>
+            </select>
+        </label>
+
+        <label>
+            Available Stock Quantity *
+            <input type="number" name="quantity" min="0" required placeholder="e.g. 50" value="{{ request.form.get('quantity', '') }}">
+        </label>
+
+        <label>
+            Target / Required Quantity *
+            <input type="number" name="required_quantity" min="0" required placeholder="e.g. 100" value="{{ request.form.get('required_quantity', '') }}">
+        </label>
+
+        <label>
+            Measurement Unit *
+            <input type="text" name="unit" required placeholder="e.g. units, kits, packets, cans, liters" value="{{ request.form.get('unit', '') }}">
+        </label>
+
+        <label>
+            Storage Warehouse / Depot *
+            <input type="text" name="storage_location" required placeholder="e.g. Warehouse Alpha, Bay 3" value="{{ request.form.get('storage_location', '') }}">
+        </label>
+
+        <label>
+            Material Condition
+            <select name="resource_condition">
+                <option value="Excellent">Excellent</option>
+                <option value="Good" selected>Good</option>
+                <option value="Fair">Fair</option>
+            </select>
+        </label>
+
+        <label>
+            Allocation Status
+            <select name="allocation_status">
+                <option value="Available" selected>Available</option>
+                <option value="Allocated">Allocated</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Depleted">Depleted</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('resources') }}">Cancel</a>
+        <button class="button primary" type="submit">Save Inventory Item</button>
+    </div>
+</form>
+
+{% endblock %}

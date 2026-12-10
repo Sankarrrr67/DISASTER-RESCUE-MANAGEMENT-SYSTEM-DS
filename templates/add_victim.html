@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Register Victim | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Victim Management &middot; Linked List Ingestion</p>
+        <h1>Register Affected Individual</h1>
+        <p class="muted">Record vital victim data for rescue task force deployment and medical triage.</p>
+    </div>
+</section>
+
+<form class="form-card" method="POST" action="{{ url_for('add_victim') }}">
+    <div class="form-grid">
+        <label>
+            Full Name *
+            <input type="text" name="name" required placeholder="e.g. Rahul Sharma" value="{{ request.form.get('name', '') }}">
+        </label>
+
+        <label>
+            Age *
+            <input type="number" name="age" min="0" max="120" required placeholder="e.g. 34" value="{{ request.form.get('age', '') }}">
+        </label>
+
+        <label>
+            Gender
+            <select name="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </label>
+
+        <label>
+            Contact Number
+            <input type="text" name="contact_number" placeholder="+91 98765 43210" value="{{ request.form.get('contact_number', '') }}">
+        </label>
+
+        <label>
+            Disaster Scenario
+            <select name="disaster_type">
+                <option value="Flood">Flood</option>
+                <option value="Landslide">Landslide</option>
+                <option value="Earthquake">Earthquake</option>
+                <option value="Cyclone">Cyclone</option>
+            </select>
+        </label>
+
+        <label>
+            Affected Zone / Location *
+            <input type="text" name="location" required placeholder="e.g. Ward 4, North Riverbank" value="{{ request.form.get('location', '') }}">
+        </label>
+
+        <label>
+            Family Members at Risk
+            <input type="number" name="family_members" min="1" max="50" value="{{ request.form.get('family_members', '1') }}">
+        </label>
+
+        <label>
+            Injury Severity
+            <select name="injury_severity">
+                <option value="Severe">Severe</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Minor">Minor</option>
+                <option value="None">None</option>
+            </select>
+        </label>
+
+        <label>
+            Medical Condition / Symptoms *
+            <input type="text" name="condition_status" required placeholder="e.g. Dehydration, leg fracture, asthma" value="{{ request.form.get('condition_status', '') }}">
+        </label>
+
+        <label>
+            Triage Priority
+            <select name="priority">
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+            </select>
+        </label>
+
+        <label class="wide">
+            Initial Rescue Status
+            <select name="status">
+                <option value="Awaiting Rescue" selected>Awaiting Rescue</option>
+                <option value="Rescue in Progress">Rescue in Progress</option>
+                <option value="Rescued">Rescued</option>
+                <option value="Hospitalised">Hospitalised</option>
+                <option value="Critical">Critical</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('victims') }}">Cancel</a>
+        <button class="button primary" type="submit">Save &amp; Ingest to Linked List</button>
+    </div>
+</form>
+
+{% endblock %}

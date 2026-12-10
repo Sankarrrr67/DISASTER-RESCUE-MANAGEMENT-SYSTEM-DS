@@ -1,0 +1,770 @@
+/* ============================================================
+   DISASTER RESCUE MANAGEMENT SYSTEM (DRMS)
+   EMERGENCY COMMAND CENTRE AUTHENTICATION STYLESHEET
+   Professional dark navy command centre aesthetic
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+
+:root {
+    --auth-bg: #070d18;
+    --auth-bg-deep: #040810;
+    --auth-card-bg: rgba(13, 23, 42, 0.88);
+    --auth-card-border: rgba(56, 189, 248, 0.16);
+    --auth-card-border-focus: rgba(56, 189, 248, 0.45);
+    --auth-primary: #2563eb;
+    --auth-primary-dark: #1d4ed8;
+    --auth-cyan: #38bdf8;
+    --auth-cyan-glow: rgba(56, 189, 248, 0.25);
+    --auth-emerald: #10b981;
+    --auth-emerald-glow: rgba(16, 185, 129, 0.25);
+    --auth-red: #ef4444;
+    --auth-red-glow: rgba(239, 68, 68, 0.25);
+    --auth-text-main: #f8fafc;
+    --auth-text-muted: #94a3b8;
+    --auth-text-dim: #64748b;
+    --auth-input-bg: rgba(8, 15, 29, 0.8);
+    --auth-input-border: #1e293b;
+    --auth-input-focus: #38bdf8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.auth-body {
+    min-height: 100vh;
+    background-color: var(--auth-bg);
+    color: var(--auth-text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Background tactical ambient glow and subtle grid */
+body.auth-body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Subtle tactical radar grid overlay */
+body.auth-body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-size: 40px 40px;
+    background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Split-screen wrapper */
+.auth-split-wrapper {
+    display: flex;
+    flex: 1;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+/* ============================================================
+   LEFT PANEL - COMMAND CENTRE BRANDING & TACTICAL HERO
+   ============================================================ */
+.auth-left-panel {
+    flex: 1 1 50%;
+    max-width: 52%;
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    border-right: 1px solid rgba(56, 189, 248, 0.1);
+    background: linear-gradient(135deg, rgba(13, 23, 42, 0.7) 0%, rgba(7, 13, 24, 0.85) 100%);
+    backdrop-filter: blur(8px);
+}
+
+/* Left panel decorative background accent */
+.auth-left-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    left: -100px;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Top Command Bar */
+.command-header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.command-logo-wrap {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.command-logo-wrap svg {
+    width: 26px;
+    height: 26px;
+}
+
+.command-badge-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.command-badge-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--auth-cyan);
+    text-transform: uppercase;
+}
+
+.command-badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+.status-dot-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--auth-emerald);
+    box-shadow: 0 0 8px var(--auth-emerald);
+    position: relative;
+}
+
+.status-dot-pulse::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 50%;
+    border: 1px solid var(--auth-emerald);
+    animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes radar-ping {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Center Content & Branding */
+.command-hero-content {
+    margin: 40px 0;
+}
+
+.hero-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--auth-cyan);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+}
+
+.hero-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(26px, 3.2vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.hero-title span {
+    background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-tagline {
+    font-size: 16px;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-bottom: 14px;
+    letter-spacing: 0.01em;
+}
+
+.hero-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--auth-text-muted);
+    max-width: 520px;
+    margin-bottom: 30px;
+}
+
+/* Tactical Network / Radar Visualization */
+.tactical-viz-container {
+    background: rgba(11, 18, 33, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+.tactical-viz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    padding-bottom: 8px;
+}
+
+.viz-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--auth-cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.viz-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--auth-text-dim);
+}
+
+.tactical-map-art {
+    width: 100%;
+    height: 120px;
+    display: block;
+}
+
+/* Tactical Feature Chips */
+.command-feature-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.command-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 26, 46, 0.6);
+    border: 1px solid rgba(30, 41, 59, 0.8);
+    border-radius: 10px;
+    padding: 10px 14px;
+    transition: all 0.2s ease;
+}
+
+.command-feature-item:hover {
+    background: rgba(30, 58, 138, 0.25);
+    border-color: rgba(56, 189, 248, 0.3);
+    transform: translateX(3px);
+}
+
+.feature-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--auth-cyan);
+    flex-shrink: 0;
+}
+
+.feature-icon-badge svg {
+    width: 16px;
+    height: 16px;
+}
+
+.feature-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e2e8f0;
+}
+
+.feature-text strong {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Left panel bottom telemetry */
+.command-telemetry-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--auth-text-dim);
+    border-top: 1px solid rgba(56, 189, 248, 0.1);
+    padding-top: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.telemetry-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.telemetry-item span.indicator {
+    color: var(--auth-emerald);
+}
+
+/* ============================================================
+   RIGHT PANEL - AUTHENTICATION CARD & FORM INTERACTION
+   ============================================================ */
+.auth-right-panel {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    position: relative;
+}
+
+/* Main Card Container */
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--auth-card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--auth-card-border);
+    border-radius: 16px;
+    padding: 38px 34px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 35px rgba(14, 165, 233, 0.08);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+}
+
+/* Top card gradient accent line */
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb 0%, #38bdf8 50%, #1d4ed8 100%);
+}
+
+/* Card Header */
+.auth-card-header {
+    text-align: left;
+    margin-bottom: 26px;
+}
+
+.card-shield-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(37, 99, 235, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--auth-cyan);
+    margin-bottom: 14px;
+}
+
+.card-shield-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.auth-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+}
+
+.auth-card-subtitle {
+    font-size: 13px;
+    color: var(--auth-text-muted);
+}
+
+/* Flash Messages Alert Styling */
+.auth-alert-container {
+    margin-bottom: 20px;
+}
+
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    animation: alert-slide-down 0.25s ease-out;
+}
+
+@keyframes alert-slide-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-alert.error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+.auth-alert.success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #86efac;
+}
+
+.alert-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+}
+
+/* Form Groups and Inputs */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+}
+
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #cbd5e1;
+}
+
+.input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.input-left-icon {
+    position: absolute;
+    left: 14px;
+    color: #64748b;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.input-left-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.auth-input-field {
+    width: 100%;
+    padding: 12px 14px 12px 42px;
+    background: var(--auth-input-bg);
+    border: 1px solid var(--auth-input-border);
+    border-radius: 9px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.auth-input-field::placeholder {
+    color: #475569;
+    font-size: 13px;
+}
+
+.auth-input-field:hover {
+    border-color: #334155;
+}
+
+.auth-input-field:focus {
+    border-color: var(--auth-input-focus);
+    background: rgba(10, 19, 36, 0.95);
+    box-shadow: 0 0 0 3px var(--auth-cyan-glow);
+}
+
+.input-container:focus-within .input-left-icon {
+    color: var(--auth-cyan);
+}
+
+/* Password Toggle Icon */
+.auth-input-field.has-toggle {
+    padding-right: 44px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: #64748b;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+    color: var(--auth-cyan);
+    background-color: rgba(56, 189, 248, 0.1);
+}
+
+.password-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.field-hint {
+    font-size: 11px;
+    color: var(--auth-text-dim);
+    margin-top: 2px;
+}
+
+/* Submit Action Button */
+.auth-submit-btn {
+    width: 100%;
+    padding: 13px 20px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-submit-btn:hover {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+    transform: translateY(-1px);
+}
+
+.auth-submit-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
+}
+
+.auth-submit-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.auth-submit-btn:hover svg {
+    transform: translateX(3px);
+}
+
+/* Card Bottom Footer */
+.auth-card-footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--auth-text-muted);
+}
+
+.auth-card-footer a {
+    color: var(--auth-cyan);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease, text-decoration 0.15s ease;
+}
+
+.auth-card-footer a:hover {
+    color: #7dd3fc;
+    text-decoration: underline;
+}
+
+/* Security Micro-footer */
+.auth-security-meta {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #475569;
+    text-align: center;
+}
+
+.auth-security-meta svg {
+    width: 12px;
+    height: 12px;
+    color: #64748b;
+}
+
+/* ============================================================
+   RESPONSIVE DESIGN BREAKPOINTS
+   ============================================================ */
+
+/* Tablet & Smaller Laptops */
+@media (max-width: 980px) {
+    .auth-split-wrapper {
+        flex-direction: column;
+    }
+
+    .auth-left-panel {
+        max-width: 100%;
+        flex: 0 0 auto;
+        padding: 32px 28px;
+        border-right: none;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    }
+
+    .command-hero-content {
+        margin: 24px 0 16px;
+    }
+
+    .hero-title {
+        font-size: 26px;
+    }
+
+    .hero-desc {
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .tactical-viz-container {
+        display: none; /* Keep clean and focused on smaller screens */
+    }
+
+    .command-feature-list {
+        display: none; /* Collapses features to keep auth card accessible above fold */
+    }
+
+    .command-telemetry-bar {
+        display: none;
+    }
+
+    .auth-right-panel {
+        flex: 1 0 auto;
+        padding: 32px 20px;
+    }
+
+    .auth-card {
+        padding: 32px 26px;
+    }
+}
+
+/* Mobile Devices */
+@media (max-width: 540px) {
+    .auth-left-panel {
+        padding: 24px 20px;
+    }
+
+    .command-logo-wrap {
+        width: 38px;
+        height: 38px;
+    }
+
+    .command-logo-wrap svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .hero-title {
+        font-size: 22px;
+    }
+
+    .hero-tagline {
+        font-size: 14px;
+    }
+
+    .hero-desc {
+        display: none;
+    }
+
+    .auth-right-panel {
+        padding: 20px 16px 36px;
+    }
+
+    .auth-card {
+        padding: 26px 20px;
+        border-radius: 14px;
+    }
+
+    .auth-card-title {
+        font-size: 21px;
+    }
+}

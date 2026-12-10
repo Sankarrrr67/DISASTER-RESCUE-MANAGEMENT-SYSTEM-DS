@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+{% block title %}DSA Algorithm Lab | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Comprehensive Data Structures &amp; Algorithms Laboratory</p>
+        <h1>DSA Algorithm &amp; Systems Lab</h1>
+        <p class="muted">
+            Live interactive demonstrations of all 16 Data Structures and Algorithms across Phases 1 to 4,
+            executed directly on live DRMS MySQL records.
+        </p>
+    </div>
+    <div class="status-pill">
+        <span></span> All 4 Phases &amp; 16 Algorithms Online &amp; Operational
+    </div>
+</section>
+
+<!-- ============================================================
+     PHASE 1: LINEAR DATA STRUCTURES
+     ============================================================ -->
+<div style="margin-bottom: 32px;">
+    <div style="border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px;">
+        <h2 style="font-size: 20px; color: var(--ink);">Phase 1: Linear Data Structures</h2>
+        <span class="muted" style="font-size: 13px;">Singly Linked List &middot; FIFO Queue &middot; LIFO Stack &middot; Database Persistence</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px;">
+
+        <!-- 1. LINKED LIST -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 1.01 &middot; LINEAR ADT</span>
+                    <h3 style="margin: 6px 0 2px;">Singly Linked List</h3>
+                    <small class="muted">Victim Database Node Traversal &amp; Pointer Operations</small>
+                </div>
+                <span class="tag" style="background:#eaf4f1; color:#147d79; font-weight:800;">O(1) Insert &middot; O(n) Traversal</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Ingests database victim records into dynamic in-memory <code>Node</code> objects connected via <code>current.next</code> pointers, supporting node insertion, deletion, and linear traversal.
+            </p>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+                    <strong>List Size:</strong> {{ results.linked_list.size }} nodes | 
+                    <strong>Head Node:</strong> {{ results.linked_list.head_node.name if results.linked_list.head_node else 'None' }} ({{ results.linked_list.head_node.victim_code if results.linked_list.head_node else '' }})
+                </div>
+                <div style="font-size: 12px; font-family: monospace; color: #18242b; line-height: 1.6;">
+                    {% for node in results.linked_list.nodes %}
+                        [<strong>{{ node.victim_code }}</strong>: {{ node.name }}] &rarr;
+                    {% endfor %}
+                    <em>... ({{ results.linked_list.size - 5 }} more nodes) &rarr; NULL</em>
+                </div>
+            </div>
+
+            <!-- Interactive Linked List Search Form -->
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; gap: 8px; align-items: center;">
+                <input type="number" name="ll_search_id" placeholder="Search Victim ID in Linked List (e.g. 5)" value="{{ results.linked_list.search_id or '' }}" style="padding: 8px 12px; font-size: 13px;" required>
+                <button type="submit" class="button teal" style="padding: 8px 14px; white-space: nowrap;">Search List</button>
+            </form>
+            {% if results.linked_list.search_id is not none %}
+                <div style="margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; {% if results.linked_list.search_result %}background:#e0f1eb; color:#17675e;{% else %}background:#fbe6e2; color:#9c4035;{% endif %}">
+                    {% if results.linked_list.search_result %}
+                        &#10003; Node Found via Pointer Traversal: [{{ results.linked_list.search_result.victim_code }}] {{ results.linked_list.search_result.name }} &middot; {{ results.linked_list.search_result.location }}
+                    {% else %}
+                        &#10007; Victim ID #{{ results.linked_list.search_id }} not found in Singly Linked List nodes.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 2. FIFO QUEUE -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 1.02 &middot; LINEAR ADT</span>
+                    <h3 style="margin: 6px 0 2px;">FIFO Queue</h3>
+                    <small class="muted">First-In First-Out Emergency Dispatch Pipeline</small>
+                </div>
+                <span class="tag" style="background:#fef5e6; color:#9b6813; font-weight:800;">O(1) Enqueue &middot; O(1) Dequeue</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Incoming distress calls are enqueued chronologically. The earliest emergency at the front of the queue is dispatched first (strict FIFO discipline).
+            </p>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+                    <strong>Queue Depth:</strong> {{ results.queue.size }} items | 
+                    <strong>Front / Peek:</strong> 
+                    {% if results.queue.peek %}
+                        <span class="tag critical" style="font-size: 10px;">{{ results.queue.peek.request_code }}</span> {{ results.queue.peek.requester_name }}
+                    {% else %}
+                        None
+                    {% endif %}
+                    | <strong>Rear:</strong> {{ results.queue.rear.request_code if results.queue.rear else 'None' }}
+                </div>
+                <div style="font-size: 12px; font-family: monospace; color: #18242b; line-height: 1.6;">
+                    <strong>FRONT &rarr;</strong>
+                    {% for q in results.queue.sample %}
+                        [{{ q.request_code }}: {{ q.requester_name }} ({{ q.priority }})] &rarr;
+                    {% endfor %}
+                    <em>REAR</em>
+                </div>
+            </div>
+            <small class="muted">&#10003; Implemented using <code>collections.deque</code> in <code>dsa/queue.py</code>.</small>
+        </div>
+
+        <!-- 3. LIFO STACK -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 1.03 &middot; LINEAR ADT</span>
+                    <h3 style="margin: 6px 0 2px;">LIFO Stack</h3>
+                    <small class="muted">Last-In First-Out Activity Telemetry &amp; Rollback Stack</small>
+                </div>
+                <span class="tag" style="background:#eaf1f8; color:#3975a6; font-weight:800;">O(1) Push &middot; O(1) Pop</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Records every operational mutation (victim registration, emergency dispatch, team deployment) onto the stack top, ensuring the latest action is inspected first.
+            </p>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+                    <strong>Stack Height:</strong> {{ results.stack.size }} actions | 
+                    <strong>Top / Peek:</strong> 
+                    {% if results.stack.peek %}
+                        <strong>{{ results.stack.peek.action }}</strong>: {{ results.stack.peek.detail }}
+                    {% else %}
+                        Empty Stack
+                    {% endif %}
+                </div>
+                {% if results.stack.actions %}
+                    <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #516166;">
+                        {% for it in results.stack.actions %}
+                            <li><strong>{{ it.action }}:</strong> {{ it.detail }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div style="font-size: 12px; color: var(--muted);">No actions pushed during this session yet.</div>
+                {% endif %}
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/stack.py</code> and maintained in Flask application memory.</small>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ============================================================
+     PHASE 2: HIERARCHICAL AND GRAPH STRUCTURES
+     ============================================================ -->
+<div style="margin-bottom: 32px;">
+    <div style="border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px;">
+        <h2 style="font-size: 20px; color: var(--ink);">Phase 2: Hierarchical &amp; Graph Structures</h2>
+        <span class="muted" style="font-size: 13px;">General Binary Tree &middot; Binary Search Tree &middot; Graph Network &middot; BFS &middot; DFS</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px;">
+
+        <!-- 4. GENERAL BINARY TREE -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 2.01 &middot; TREE ADT</span>
+                    <h3 style="margin: 6px 0 2px;">General Binary Tree</h3>
+                    <small class="muted">Level-Order Insertion &amp; Recursive Traversals</small>
+                </div>
+                <span class="tag" style="background:#f2edf8; color:#7a549d; font-weight:800;">O(n) Traversals</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Hierarchical organization of disaster command sectors with complete level-order tree insertion and standard tree traversal modes.
+            </p>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 12px;">
+                <div style="margin-bottom: 6px;">
+                    <strong>Preorder (Root &rarr; Left &rarr; Right):</strong><br>
+                    <span style="font-family: monospace; color: var(--teal);">{{ results.binary_tree.preorder|join(' &rarr; ') }}</span>
+                </div>
+                <div style="margin-bottom: 6px;">
+                    <strong>Inorder (Left &rarr; Root &rarr; Right):</strong><br>
+                    <span style="font-family: monospace; color: var(--blue);">{{ results.binary_tree.inorder|join(' &rarr; ') }}</span>
+                </div>
+                <div>
+                    <strong>Postorder (Left &rarr; Right &rarr; Root):</strong><br>
+                    <span style="font-family: monospace; color: var(--purple);">{{ results.binary_tree.postorder|join(' &rarr; ') }}</span>
+                </div>
+            </div>
+            <small class="muted">&#10003; Implemented via <code>TreeNode</code> pointers in <code>dsa/tree.py</code>.</small>
+        </div>
+
+        <!-- 5. BINARY SEARCH TREE (BST) -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 2.02 &middot; SEARCH TREE</span>
+                    <h3 style="margin: 6px 0 2px;">Binary Search Tree (BST)</h3>
+                    <small class="muted">Hierarchical Key Indexing &amp; Live Victim Record Lookup</small>
+                </div>
+                <span class="tag" style="background:#f2edf8; color:#7a549d; font-weight:800;">O(log n) Search &middot; O(n) In-order</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Indexes live victim database records using <code>left &lt; root &lt; right</code> invariant for fast logarithmic search and sorted in-order extraction.
+            </p>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">
+                    <strong>In-Order Traversal (Strictly Sorted Keys):</strong>
+                </div>
+                <div style="font-size: 11px; font-family: monospace; color: var(--ink); word-break: break-all; max-height: 48px; overflow-y: auto;">
+                    {{ results.bst_sorted_ids|join(', ') }}
+                </div>
+            </div>
+
+            <!-- Interactive BST Search Form -->
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; gap: 8px; align-items: center;">
+                <input type="number" name="victim_id" placeholder="Enter Victim ID (e.g. 15)" value="{{ results.bst_search_id or '' }}" style="padding: 8px 12px; font-size: 13px;" required>
+                <button type="submit" class="button teal" style="padding: 8px 14px; white-space: nowrap;">Search BST</button>
+            </form>
+            {% if results.bst_search_id is not none %}
+                <div style="margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; {% if results.bst_search_result %}background:#e0f1eb; color:#17675e;{% else %}background:#fbe6e2; color:#9c4035;{% endif %}">
+                    {% if results.bst_search_result %}
+                        &#10003; BST Match Found: [{{ results.bst_search_result.victim_code }}] {{ results.bst_search_result.name }} &middot; {{ results.bst_search_result.location }} (Severity: {{ results.bst_search_result.injury_severity }})
+                    {% else %}
+                        &#10007; Victim ID #{{ results.bst_search_id }} not found in BST.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 6, 7, 8. GRAPH, BFS & DFS -->
+        <div class="form-card" style="max-width: 100%; margin: 0; grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 2.03, 2.04, 2.05 &middot; GRAPH ALGORITHMS</span>
+                    <h3 style="margin: 6px 0 2px;">Graph Network, Breadth-First Search (BFS) &amp; Depth-First Search (DFS)</h3>
+                    <small class="muted">Undirected Roadway Network &middot; Level-Order &amp; Deep-Branch Exploration</small>
+                </div>
+                <span class="tag" style="background:#eaf4f1; color:#147d79; font-weight:800;">BFS: O(V+E) Shortest Hop &middot; DFS: O(V+E) Reconnaissance</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 14px;">
+                <strong>Purpose in DRMS:</strong> Models regional flood disaster zones, base command centres, evacuation camps, and general hospitals as an undirected graph with distances in km.
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px;">
+                <!-- Adjacency List -->
+                <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                    <div style="font-size: 12px; font-weight: 800; color: var(--teal); margin-bottom: 6px;">06. ADJACENCY LIST &amp; ROAD DISTANCES</div>
+                    <div style="font-size: 11px; font-family: monospace; color: var(--ink); line-height: 1.5; max-height: 150px; overflow-y: auto;">
+                        {% for k, v in results.graph_adjacency.items() %}
+                            <strong>{{ k }}</strong> &rarr; [{{ v|join(', ') }}]<br>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- BFS -->
+                <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                    <div style="font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 6px;">07. BREADTH-FIRST SEARCH (BFS)</div>
+                    <p style="font-size: 11px; color: var(--muted); margin: 0 0 6px;">Explores neighbours level by level using a Queue (shortest road hops):</p>
+                    <div style="font-size: 12px; font-weight: 700; color: #18242b; line-height: 1.6;">
+                        {{ results.bfs_traversal|join(' &rarr; ') }}
+                    </div>
+                </div>
+
+                <!-- DFS -->
+                <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                    <div style="font-size: 12px; font-weight: 800; color: var(--purple); margin-bottom: 6px;">08. DEPTH-FIRST SEARCH (DFS)</div>
+                    <p style="font-size: 11px; color: var(--muted); margin: 0 0 6px;">Explores deepest connected branches before backtracking:</p>
+                    <div style="font-size: 12px; font-weight: 700; color: #18242b; line-height: 1.6;">
+                        {{ results.dfs_traversal|join(' &rarr; ') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ============================================================
+     PHASE 3: SEARCHING AND SORTING OPERATIONS
+     ============================================================ -->
+<div style="margin-bottom: 32px;">
+    <div style="border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px;">
+        <h2 style="font-size: 20px; color: var(--ink);">Phase 3: Searching and Sorting Operations</h2>
+        <span class="muted" style="font-size: 13px;">Linear Search &middot; Binary Search &middot; Merge Sort &middot; Quick Sort &middot; Insertion Sort</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px;">
+
+        <!-- 9. LINEAR SEARCH -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 3.01 &middot; SEARCH</span>
+                    <h3 style="margin: 6px 0 2px;">Linear Search</h3>
+                    <small class="muted">Sequential Scan Across Live Records</small>
+                </div>
+                <span class="tag" style="background:#fef5e6; color:#9b6813; font-weight:800;">Time: O(n) &middot; Space: O(1)</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Examines records sequentially until a matching name or victim code is found. Ideal for unsorted data streams.
+            </p>
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
+                <input type="text" name="search_victim_name" placeholder="Search victim name or code..." value="{{ results.linear_search.query }}" style="padding: 8px 12px; font-size: 13px;" required>
+                <button type="submit" class="button teal" style="padding: 8px 14px; white-space: nowrap;">Run Linear Search</button>
+            </form>
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--muted);">
+                    <strong>Search Query:</strong> "{{ results.linear_search.query }}" | 
+                    <strong>Comparisons:</strong> {{ results.linear_search.steps_checked }}
+                </div>
+                {% if results.linear_search.found %}
+                    <div style="margin-top: 6px; font-size: 12px; color: #17675e; font-weight: 700;">
+                        &#10003; Match Found: [{{ results.linear_search.found.victim_code }}] {{ results.linear_search.found.name }} &middot; {{ results.linear_search.found.location }}
+                    </div>
+                {% else %}
+                    <div style="margin-top: 6px; font-size: 12px; color: #9c4035; font-weight: 700;">
+                        &#10007; No matching victim record found after {{ results.linear_search.steps_checked }} comparisons.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 10. BINARY SEARCH -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 3.02 &middot; SEARCH</span>
+                    <h3 style="margin: 6px 0 2px;">Binary Search</h3>
+                    <small class="muted">Logarithmic Lookup in Sorted Array</small>
+                </div>
+                <span class="tag" style="background:#eaf1f8; color:#3975a6; font-weight:800;">Time: O(log n) &middot; Space: O(1)</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Halves the search space at each step by comparing target ID with array midpoint on pre-sorted victim ID records.
+            </p>
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
+                <input type="number" name="binary_victim_id" placeholder="Target Record ID (e.g. 15)" value="{{ results.binary_search.target }}" style="padding: 8px 12px; font-size: 13px;" required>
+                <button type="submit" class="button teal" style="padding: 8px 14px; white-space: nowrap;">Run Binary Search</button>
+            </form>
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--muted);">
+                    <strong>Target Key:</strong> #{{ results.binary_search.target }} | 
+                    <strong>Split Steps:</strong> {{ results.binary_search.steps }} | 
+                    <strong>Array Index:</strong> {{ results.binary_search.index }}
+                </div>
+                {% if results.binary_search.found %}
+                    <div style="margin-top: 6px; font-size: 12px; color: #17675e; font-weight: 700;">
+                        &#10003; Located in O(log n): [{{ results.binary_search.found.victim_code }}] {{ results.binary_search.found.name }} (ID #{{ results.binary_search.found.id }})
+                    </div>
+                {% else %}
+                    <div style="margin-top: 6px; font-size: 12px; color: #9c4035; font-weight: 700;">
+                        &#10007; Record ID #{{ results.binary_search.target }} not present in sorted array.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 11. MERGE SORT -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 3.03 &middot; SORTING</span>
+                    <h3 style="margin: 6px 0 2px;">Merge Sort</h3>
+                    <small class="muted">Divide &amp; Conquer Emergency Triage Prioritization</small>
+                </div>
+                <span class="tag" style="background:#fae6e1; color:#b44839; font-weight:800;">Time: O(n log n) &middot; Stable Sort</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Sorts incoming emergency calls stably by severity rank (Critical &gt; High &gt; Medium &gt; Low) preserving arrival FIFO order for equal priority.
+            </p>
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--coral); margin-bottom: 4px;">TRIAGED OUTPUT (STABLE MERGE SORT):</div>
+                <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #18242b;">
+                    {% for item in results.merge_sort.sorted_sample %}
+                        <li>
+                            <strong>{{ item.request_code }}:</strong> {{ item.requester_name }} &mdash; 
+                            <span class="priority {{ item.priority|lower }}" style="padding: 1px 6px; font-size: 10px;">{{ item.priority }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/sorting.py</code>.</small>
+        </div>
+
+        <!-- 12. QUICK SORT -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 3.04 &middot; SORTING (EDUCATIONAL)</span>
+                    <h3 style="margin: 6px 0 2px;">Quick Sort</h3>
+                    <small class="muted">Pivot Partitioning &amp; Recursive Sorting</small>
+                </div>
+                <span class="tag" style="background:#fef5e6; color:#9b6813; font-weight:800;">O(n log n) Average</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Educational Syllabus:</strong> Demonstrates pivot selection, 3-way partitioning, and recursive sorting on victim age records.
+            </p>
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--amber); margin-bottom: 4px;">SORTED SAMPLE (BY AGE ASCENDING):</div>
+                <div style="font-size: 11px; font-family: monospace; color: #18242b; margin-bottom: 8px;">
+                    {% for it in results.quick_sort.sorted %}
+                        [{{ it.victim_code }}: Age {{ it.age }}]{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">Step-by-Step Partition Trace:</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 11px; color: #516166; max-height: 80px; overflow-y: auto;">
+                    {% for step in results.quick_sort.steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/sorting.py</code>.</small>
+        </div>
+
+        <!-- 13. INSERTION SORT -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 3.05 &middot; SORTING (EDUCATIONAL)</span>
+                    <h3 style="margin: 6px 0 2px;">Insertion Sort</h3>
+                    <small class="muted">Incremental Comparison, Element Shifting &amp; Placement</small>
+                </div>
+                <span class="tag" style="background:#eaf1f8; color:#3975a6; font-weight:800;">O(n&sup2;) In-Place</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Educational Syllabus:</strong> Iteratively selects the next element, compares with sorted subarray on left, shifts elements right, and inserts into place.
+            </p>
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 4px;">SORTED SAMPLE (BY PEOPLE AT RISK DESC):</div>
+                <div style="font-size: 11px; font-family: monospace; color: #18242b; margin-bottom: 8px;">
+                    {% for it in results.insertion_sort.sorted %}
+                        [{{ it.request_code }}: {{ it.people_count }} people]{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">Step-by-Step Shift Trace:</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 11px; color: #516166; max-height: 80px; overflow-y: auto;">
+                    {% for step in results.insertion_sort.steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/sorting.py</code>.</small>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ============================================================
+     PHASE 4: BASIC ALGORITHMIC PROBLEM SOLVING
+     ============================================================ -->
+<div style="margin-bottom: 32px;">
+    <div style="border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px;">
+        <h2 style="font-size: 20px; color: var(--ink);">Phase 4: Basic Algorithmic Problem Solving</h2>
+        <span class="muted" style="font-size: 13px;">Greedy Selection &middot; Dynamic Programming (0/1 Knapsack) &middot; Backtracking Alternative Routes</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px;">
+
+        <!-- 14. GREEDY ALGORITHM -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 4.01 &middot; GREEDY</span>
+                    <h3 style="margin: 6px 0 2px;">Greedy Algorithm &mdash; Team Selection</h3>
+                    <small class="muted">Nearest Available Rescue Team Dispatch &amp; Database Assignment</small>
+                </div>
+                <span class="tag" style="background:#eaf4f1; color:#147d79; font-weight:800;">Time: O(n) &middot; Local Optimum</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Receives an emergency location, ignores unavailable teams, calculates transit distance to each unit, and greedily dispatches the nearest active squad.
+            </p>
+
+            <!-- Selection Form -->
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                <label style="font-size: 12px; font-weight: 700; color: #43545a;">Select Live Emergency Incident:</label>
+                <div style="display: flex; gap: 8px;">
+                    <select name="selected_em_id" style="padding: 8px 10px; font-size: 12px; flex: 1;">
+                        {% for em in results.greedy.emergencies_list %}
+                            <option value="{{ em.id }}" {% if em.id == results.greedy.emergency_id %}selected{% endif %}>
+                                {{ em.request_code }} &middot; {{ em.location }} ({{ em.priority }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="button teal" style="padding: 8px 12px; white-space: nowrap;">Evaluate Teams</button>
+                </div>
+            </form>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">
+                    Target Emergency Location: <strong>{{ results.greedy.emergency_location }}</strong>
+                </div>
+                {% if results.greedy.selected_team %}
+                    <div style="font-size: 14px; font-weight: 800; color: var(--teal); margin: 6px 0 4px;">
+                        &#10003; Nearest Available: {{ results.greedy.selected_team.team_name }} ({{ results.greedy.selected_team.team_code }})
+                    </div>
+                    <div style="font-size: 12px; color: #516166;">
+                        Base Location: <strong>{{ results.greedy.selected_team.location }}</strong> &middot; 
+                        Transit Distance: <strong>{{ results.greedy.distance_km }} km</strong> &middot; 
+                        Specialization: <strong>{{ results.greedy.selected_team.specialization }}</strong>
+                    </div>
+
+                    <!-- Action to Save Greedy Assignment into MySQL Database -->
+                    <form method="POST" action="{{ url_for('algorithm_lab') }}" style="margin-top: 10px;">
+                        <input type="hidden" name="action" value="save_greedy_assignment">
+                        <input type="hidden" name="emergency_id" value="{{ results.greedy.emergency_id }}">
+                        <input type="hidden" name="assigned_team" value="{{ results.greedy.selected_team.team_name }}">
+                        <input type="hidden" name="team_id" value="{{ results.greedy.selected_team.id }}">
+                        <input type="hidden" name="distance_km" value="{{ results.greedy.distance_km }}">
+                        <button type="submit" class="button primary" style="width: 100%; padding: 8px; font-size: 12px;">
+                            Save &amp; Dispatch This Team to Database
+                        </button>
+                    </form>
+                {% else %}
+                    <div style="font-size: 12px; color: var(--coral);">No available rescue units found for this zone.</div>
+                {% endif %}
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/greedy.py</code>.</small>
+        </div>
+
+        <!-- 15. DYNAMIC PROGRAMMING (0/1 KNAPSACK) -->
+        <div class="form-card" style="max-width: 100%; margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 4.02 &middot; DYNAMIC PROGRAMMING</span>
+                    <h3 style="margin: 6px 0 2px;">0/1 Knapsack Resource Allocation</h3>
+                    <small class="muted">Optimal Relief Cargo Payload Maximization</small>
+                </div>
+                <span class="tag" style="background:#f2edf8; color:#7a549d; font-weight:800;">Time: O(n &middot; W) &middot; Optimal Substructure</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> Solves optimal packing of rations, medical kits, and rescue gear into an evacuation vehicle/helicopter without exceeding payload weight.
+            </p>
+
+            <!-- Interactive Capacity Input -->
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                <label style="font-size: 12px; font-weight: 700; color: #43545a; white-space: nowrap;">Vehicle Capacity (kg):</label>
+                <input type="number" name="cargo_capacity" value="{{ results.knapsack.capacity }}" min="5" max="150" style="padding: 7px 10px; font-size: 13px; width: 90px;" required>
+                <button type="submit" class="button teal" style="padding: 8px 12px; white-space: nowrap;">Solve Knapsack</button>
+            </form>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">
+                    <strong>Max Benefit Score:</strong> <span style="color:var(--teal); font-weight:800;">{{ results.knapsack.total_value }} pts</span> | 
+                    <strong>Payload Weight:</strong> {{ results.knapsack.total_weight }} / {{ results.knapsack.capacity }} kg
+                </div>
+                <div style="font-size: 12px; font-weight: 700; color: #18242b; margin-top: 6px;">Selected Supplies for Airdrop:</div>
+                <ul style="margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: #516166; max-height: 80px; overflow-y: auto;">
+                    {% for r in results.knapsack.selected_resources %}
+                        <li>{{ r.name }} &mdash; {{ r.weight }} kg (Value: {{ r.value }})</li>
+                    {% endfor %}
+                </ul>
+
+                {% if results.knapsack.table_preview %}
+                    <div style="font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px;">2D DP Table State Preview:</div>
+                    <div style="font-size: 10px; font-family: monospace; color: #516166; overflow-x: auto;">
+                        {% for row in results.knapsack.table_preview %}
+                            <div>{{ row.label }}: [{{ row.row_values|join(', ') }}]</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/dynamic_programming.py</code>.</small>
+        </div>
+
+        <!-- 16. BACKTRACKING -->
+        <div class="form-card" style="max-width: 100%; margin: 0; grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <span class="code-badge">PHASE 4.03 &middot; BACKTRACKING</span>
+                    <h3 style="margin: 6px 0 2px;">Backtracking Route Search</h3>
+                    <small class="muted">Safe Evacuation Passage Discovery with Blocked Roadway Pruning</small>
+                </div>
+                <span class="tag" style="background:#eaf1f8; color:#3975a6; font-weight:800;">State-Space Search &middot; Recursive Pruning</span>
+            </div>
+            <p style="font-size: 13px; color: #516166; margin-bottom: 12px;">
+                <strong>Purpose in DRMS:</strong> When catastrophic floods or landslides block primary roads, backtracking navigates the network recursively, pruning blocked corridors and dead ends to discover viable alternative safe paths.
+            </p>
+
+            <!-- Route Config Form -->
+            <form method="GET" action="{{ url_for('algorithm_lab') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #43545a;">Start Zone:</label>
+                    <select name="bt_start" style="padding: 7px 10px; font-size: 12px; width: 100%;">
+                        {% for loc in results.graph_locations %}
+                            <option value="{{ loc }}" {% if loc == results.backtracking.start %}selected{% endif %}>{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #43545a;">Destination Zone:</label>
+                    <select name="bt_dest" style="padding: 7px 10px; font-size: 12px; width: 100%;">
+                        {% for loc in results.graph_locations %}
+                            <option value="{{ loc }}" {% if loc == results.backtracking.destination %}selected{% endif %}>{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #43545a;">Blocked Corridor (Flooded):</label>
+                    <input type="text" name="bt_blocked" value="{{ results.backtracking.blocked_corridor }}" placeholder="ZoneA::ZoneB" style="padding: 7px 10px; font-size: 12px; width: 100%;">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="button teal" style="padding: 8px 16px; width: 100%;">Find Safe Route</button>
+                </div>
+            </form>
+
+            <div style="background: #f8faf9; border: 1px solid var(--line); border-radius: 8px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--coral); margin-bottom: 4px;">
+                    <strong>&#9888; Flooded / Blocked Corridor:</strong> {{ results.backtracking.blocked_corridor }}
+                </div>
+                <div style="font-size: 12px; font-weight: 800; color: var(--teal); margin-top: 6px;">
+                    &#10003; DISCOVERED SAFE EVACUATION CORRIDOR:
+                </div>
+                <div style="font-size: 13px; font-weight: 700; color: #18242b; margin: 4px 0 10px; line-height: 1.6;">
+                    {% if results.backtracking.route %}
+                        {{ results.backtracking.route|join(' &rarr; ') }}
+                    {% else %}
+                        <span style="color: var(--coral);">No viable alternative route exists avoiding the blocked corridor.</span>
+                    {% endif %}
+                </div>
+
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">Step-by-Step Backtracking Audit Log:</div>
+                <div style="background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-family: monospace; font-size: 11px; color: #516166; max-height: 120px; overflow-y: auto;">
+                    {% for line in results.backtracking.trace %}
+                        <div>{{ line }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <small class="muted">&#10003; Implemented in <code>dsa/backtracking.py</code>.</small>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

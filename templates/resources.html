@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Resources Management | DRMS{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Supply Inventory &middot; Dynamic Programming Knapsack Allocation</p>
+        <h1>Resources Management</h1>
+        <p class="muted">
+            Track disaster relief equipment, essential medical supplies, food rations, and shortage situations.
+        </p>
+    </div>
+    <a class="button primary" href="{{ url_for('add_resource') }}">+ Register New Resource</a>
+</section>
+
+<!-- Filter Toolbar -->
+<section class="filter-toolbar">
+    <form class="filter-form" method="GET" action="{{ url_for('resources') }}">
+        <div class="search-box">
+            <input type="text" name="search" placeholder="Search resource name, code, warehouse..." value="{{ search_query }}">
+        </div>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+                <option value="{{ c }}" {% if category_filter == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="allocation_status">
+            <option value="">All Allocation Statuses</option>
+            {% for s in statuses %}
+                <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="filter-btn">Filter Inventory</button>
+        {% if search_query or category_filter or status_filter %}
+            <a href="{{ url_for('resources') }}" class="clear-btn">Clear</a>
+        {% endif %}
+
+        <div class="filter-counts">
+            Total Items: <strong>{{ pagination.total_items }}</strong>
+        </div>
+    </form>
+</section>
+
+<!-- Resources Table -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Resource Code</th>
+                <th>Resource Name</th>
+                <th>Category</th>
+                <th>Available Stock</th>
+                <th>Required Stock</th>
+                <th>Stock Status</th>
+                <th>Storage Warehouse</th>
+                <th>Condition</th>
+                <th>Allocation Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for res in resources %}
+            <tr>
+                <td><span class="code-badge">{{ res.resource_code or ('RES%04d' % res.id) }}</span></td>
+                <td><strong>{{ res.resource_name }}</strong></td>
+                <td><span class="tag" style="background:#eef4f7; color:#3975a6;">{{ res.category or 'General' }}</span></td>
+                <td><strong>{{ res.quantity }}</strong> {{ res.unit }}</td>
+                <td>{{ res.required_quantity or res.quantity }} {{ res.unit }}</td>
+                <td>
+                    {% if res.is_shortage %}
+                        <span class="shortage-badge">&#9888; Shortage (-{{ (res.required_quantity or res.quantity) - res.quantity }})</span>
+                    {% else %}
+                        <span class="sufficient-badge">&#10003; Adequate</span>
+                    {% endif %}
+                </td>
+                <td>{{ res.storage_location }}</td>
+                <td>
+                    {% set cond = (res.resource_condition or 'Good')|trim|lower %}
+                    {% if cond == 'excellent' or cond == 'good' %}
+                        <span class="tag good">{{ res.resource_condition or 'Good' }}</span>
+                    {% else %}
+                        <span class="tag awaiting">{{ res.resource_condition or 'Fair' }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% set al = (res.allocation_status or 'Available')|trim|lower %}
+                    {% if al == 'available' %}
+                        <span class="tag available">Available</span>
+                    {% elif al == 'allocated' %}
+                        <span class="tag in-progress">Allocated</span>
+                    {% elif al == 'depleted' %}
+                        <span class="tag critical">Depleted</span>
+                    {% else %}
+                        <span class="tag reserved">Reserved</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="empty-state">
+                    No resource inventory records found matching the active search parameters.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination-wrap">
+        <div class="pagination-info">
+            Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} to {{ [pagination.page * pagination.per_page, pagination.total_items]|min }} of {{ pagination.total_items }} resources
+        </div>
+        <ul class="pagination">
+            <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('resources', page=pagination.prev_page, search=search_query, category=category_filter, allocation_status=status_filter) }}">&laquo; Prev</a>
+                {% else %}
+                    <span>&laquo; Prev</span>
+                {% endif %}
+            </li>
+
+            {% for p in range(1, pagination.total_pages + 1) %}
+                <li class="{% if p == pagination.page %}active{% endif %}">
+                    {% if p == pagination.page %}
+                        <span>{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url_for('resources', page=p, search=search_query, category=category_filter, allocation_status=status_filter) }}">{{ p }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('resources', page=pagination.next_page, search=search_query, category=category_filter, allocation_status=status_filter) }}">Next &raquo;</a>
+                {% else %}
+                    <span>Next &raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

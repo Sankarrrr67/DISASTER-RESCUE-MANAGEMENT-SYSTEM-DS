@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DRMS{% endblock %} | Disaster Rescue Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-mark">DR</span>
+            <span><strong>DRMS</strong><small>Disaster Rescue Management</small></span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('victims') }}">Victims</a>
+            <a href="{{ url_for('emergencies') }}">Emergencies</a>
+            <a href="{{ url_for('teams') }}">Rescue Teams</a>
+            <a href="{{ url_for('resources') }}">Resources</a>
+            <a href="{{ url_for('rescue_history_page') }}">Rescue History</a>
+            <a href="{{ url_for('algorithm_lab') }}">Algorithm Lab</a>
+            {% if session.get('user_id') %}
+                <span class="user-badge" title="Logged in as {{ session.get('username') }}">
+                    <span class="user-dot"></span>
+                    <strong>{{ session.get('username') }}</strong>
+                </span>
+                <a class="logout-link" href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a class="login-link" href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">DRMS &middot; Disaster Rescue Management System &middot; DSA &amp; MySQL Demonstration</footer>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

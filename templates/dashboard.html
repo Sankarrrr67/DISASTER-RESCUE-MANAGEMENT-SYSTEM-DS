@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+{% block title %}Operations Dashboard | DRMS{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner -->
+<section class="page-heading hero-heading">
+    <div>
+        <p class="eyebrow">Disaster Response &middot; Central Command</p>
+        <h1>Rescue Coordination Dashboard</h1>
+        <p class="muted">
+            Real-time tracking of victims, emergency calls, tactical rescue teams, and relief inventory.
+        </p>
+    </div>
+    <div class="status-pill">
+        <span></span> Live MySQL &amp; MariaDB Operations Active
+    </div>
+</section>
+
+<!-- Operations Overview: 6 Dynamic Stat Cards -->
+<section style="margin-bottom: 28px;">
+    <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        
+        <a class="stat-card coral" href="{{ url_for('victims') }}">
+            <div class="stat-icon coral">+</div>
+            <span class="stat-label">Registered Victims</span>
+            <strong>{{ counts.victims }}</strong>
+            <small>Active &amp; rescued individuals</small>
+        </a>
+
+        <a class="stat-card amber" href="{{ url_for('emergencies') }}">
+            <div class="stat-icon amber">!</div>
+            <span class="stat-label">Emergency Requests</span>
+            <strong>{{ counts.emergencies }}</strong>
+            <small>Queue &amp; triage management</small>
+        </a>
+
+        <a class="stat-card blue" href="{{ url_for('rescue_history_page') }}">
+            <div class="stat-icon blue">&#9881;</div>
+            <span class="stat-label">Active Operations</span>
+            <strong>{{ counts.active_operations }}</strong>
+            <small>Field missions in progress</small>
+        </a>
+
+        <a class="stat-card teal" href="{{ url_for('teams') }}">
+            <div class="stat-icon teal">&#9951;</div>
+            <span class="stat-label">Available Teams</span>
+            <strong>{{ counts.available_teams }}</strong>
+            <small>Ready for immediate dispatch</small>
+        </a>
+
+        <a class="stat-card purple" href="{{ url_for('rescue_history_page') }}">
+            <div class="stat-icon purple">&#10003;</div>
+            <span class="stat-label">Completed Missions</span>
+            <strong>{{ counts.completed_missions }}</strong>
+            <small>Successful rescue operations</small>
+        </a>
+
+        <a class="stat-card crimson" href="{{ url_for('emergencies', priority='Critical') }}">
+            <div class="stat-icon crimson">&#9888;</div>
+            <span class="stat-label">Critical Cases</span>
+            <strong>{{ counts.critical_cases }}</strong>
+            <small>Immediate assistance required</small>
+        </a>
+
+    </div>
+</section>
+
+<!-- 6 Real-time Dynamic Charts Grid -->
+<section style="margin-bottom: 35px;">
+    <div class="page-heading" style="margin-bottom: 18px;">
+        <div>
+            <h2>Real-time Operational Analytics</h2>
+            <p class="muted">Live data visualizations generated dynamically from database records.</p>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        
+        <!-- Chart 1: Victims by Rescue Status -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Victims by Rescue Status</div>
+                    <div class="chart-card-subtitle">Distribution of patient triage &amp; status</div>
+                </div>
+                <span class="chart-card-badge">Doughnut</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartVictimStatus"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Emergency Requests by Priority -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Emergency Requests by Priority</div>
+                    <div class="chart-card-subtitle">Queue triage priority hierarchy</div>
+                </div>
+                <span class="chart-card-badge">Polar Area</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartEmergencyPriority"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 3: Disaster Types Distribution -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Disaster Types Distribution</div>
+                    <div class="chart-card-subtitle">Incident volume by disaster scenario</div>
+                </div>
+                <span class="chart-card-badge">Bar</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartDisasterTypes"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 4: Rescue Team Availability -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Rescue Team Availability</div>
+                    <div class="chart-card-subtitle">Field units ready vs deployed</div>
+                </div>
+                <span class="chart-card-badge">Pie</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartTeamStatus"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 5: Resource Availability vs Requirement -->
+        <div class="chart-card wide">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Resource Inventory: Available vs Required Quantity</div>
+                    <div class="chart-card-subtitle">Monitoring critical supply levels and shortage thresholds</div>
+                </div>
+                <span class="chart-card-badge">Grouped Bar</span>
+            </div>
+            <div class="chart-wrapper" style="min-height: 280px;">
+                <canvas id="chartResources"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 6: Monthly Rescue Operations Trend -->
+        <div class="chart-card wide">
+            <div class="chart-card-header">
+                <div>
+                    <div class="chart-card-title">Monthly Rescue Operations &amp; Rescued Persons Trend</div>
+                    <div class="chart-card-subtitle">Historical mission outcomes and total individuals safely rescued</div>
+                </div>
+                <span class="chart-card-badge">Mixed Line &amp; Bar</span>
+            </div>
+            <div class="chart-wrapper" style="min-height: 280px;">
+                <canvas id="chartMonthlyTrend"></canvas>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section style="margin-bottom: 35px;">
+    <div class="page-heading" style="margin-bottom: 16px;">
+        <div>
+            <h2>Quick Actions</h2>
+            <p class="muted">Rapid data entry shortcuts for dispatch controllers.</p>
+        </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        <a class="button primary" href="{{ url_for('add_victim') }}">+ Register New Victim</a>
+        <a class="button teal" href="{{ url_for('add_emergency') }}">+ Log Emergency Call</a>
+        <a class="button secondary" href="{{ url_for('add_team') }}">+ Register Rescue Team</a>
+        <a class="button secondary" href="{{ url_for('add_resource') }}">+ Add Supply Resource</a>
+    </div>
+</section>
+
+<!-- Recent Operational Activity -->
+<section>
+    <div class="page-heading" style="margin-bottom: 16px;">
+        <div>
+            <h2>Recent Operational Activity</h2>
+            <p class="muted">Latest completed and active rescue operations from the field database.</p>
+        </div>
+        <a class="button secondary" href="{{ url_for('rescue_history_page') }}">View Full History &rarr;</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Operation Code</th>
+                    <th>Victim</th>
+                    <th>Assigned Team</th>
+                    <th>Disaster &amp; Location</th>
+                    <th>Rescued</th>
+                    <th>Status</th>
+                    <th>Outcome</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for act in recent_activity %}
+                <tr>
+                    <td><span class="code-badge">{{ act.operation_code }}</span></td>
+                    <td><strong>{{ act.victim_name or 'General Area' }}</strong></td>
+                    <td>{{ act.team_name or 'Unassigned' }}</td>
+                    <td>
+                        <strong>{{ act.disaster_type }}</strong><br>
+                        <small class="muted">{{ act.location }}</small>
+                    </td>
+                    <td><strong>{{ act.people_rescued }}</strong> person(s)</td>
+                    <td>
+                        {% if act.status == 'Completed' %}
+                            <span class="tag completed">Completed</span>
+                        {% elif act.status == 'In Progress' %}
+                            <span class="tag in-progress">In Progress</span>
+                        {% else %}
+                            <span class="tag">{{ act.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if act.outcome in ['Successful', 'Evacuated', 'Stabilized'] %}
+                            <span class="tag rescued">{{ act.outcome }}</span>
+                        {% elif act.outcome == 'Hospitalized' %}
+                            <span class="tag hospitalised">{{ act.outcome }}</span>
+                        {% else %}
+                            <span class="tag">{{ act.outcome }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state">No recent activity recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script id="charts-data" type="application/json">
+{{ charts|tojson|safe }}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dataElem = document.getElementById('charts-data');
+    if (!dataElem) return;
+    const chartsData = JSON.parse(dataElem.textContent || '{}');
+
+    // Color Palette
+    const colors = {
+        coral: '#dc6653',
+        coralDark: '#b84e3d',
+        teal: '#147d79',
+        tealDark: '#0f615e',
+        amber: '#d89a2b',
+        blue: '#3975a6',
+        purple: '#7a549d',
+        crimson: '#be2e26',
+        slate: '#68777d'
+    };
+
+    // 1. Victims by Rescue Status (Doughnut)
+    if (document.getElementById('chartVictimStatus')) {
+        new Chart(document.getElementById('chartVictimStatus'), {
+            type: 'doughnut',
+            data: {
+                labels: chartsData.victim_status.labels,
+                datasets: [{
+                    data: chartsData.victim_status.data,
+                    backgroundColor: [colors.amber, colors.crimson, colors.purple, colors.blue, colors.teal],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+                }
+            }
+        });
+    }
+
+    // 2. Emergency Requests by Priority (Polar Area)
+    if (document.getElementById('chartEmergencyPriority')) {
+        new Chart(document.getElementById('chartEmergencyPriority'), {
+            type: 'polarArea',
+            data: {
+                labels: chartsData.emergency_priority.labels,
+                datasets: [{
+                    data: chartsData.emergency_priority.data,
+                    backgroundColor: [
+                        'rgba(190, 46, 38, 0.75)',
+                        'rgba(220, 102, 83, 0.75)',
+                        'rgba(216, 154, 43, 0.75)',
+                        'rgba(20, 125, 121, 0.75)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+                }
+            }
+        });
+    }
+
+    // 3. Disaster Types Distribution (Bar)
+    if (document.getElementById('chartDisasterTypes')) {
+        new Chart(document.getElementById('chartDisasterTypes'), {
+            type: 'bar',
+            data: {
+                labels: chartsData.disaster_types.labels,
+                datasets: [{
+                    label: 'Victims Affected',
+                    data: chartsData.disaster_types.data,
+                    backgroundColor: [colors.blue, colors.amber, colors.coral, colors.teal],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f0f3f2' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // 4. Rescue Team Availability (Pie)
+    if (document.getElementById('chartTeamStatus')) {
+        new Chart(document.getElementById('chartTeamStatus'), {
+            type: 'pie',
+            data: {
+                labels: chartsData.team_status.labels,
+                datasets: [{
+                    data: chartsData.team_status.data,
+                    backgroundColor: [colors.teal, colors.blue, colors.amber, colors.slate],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+                }
+            }
+        });
+    }
+
+    // 5. Resource Availability vs Required Quantity (Grouped Bar)
+    if (document.getElementById('chartResources')) {
+        new Chart(document.getElementById('chartResources'), {
+            type: 'bar',
+            data: {
+                labels: chartsData.resources.labels,
+                datasets: [
+                    {
+                        label: 'Available Quantity',
+                        data: chartsData.resources.available,
+                        backgroundColor: colors.teal,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Required Quantity',
+                        data: chartsData.resources.required,
+                        backgroundColor: 'rgba(220, 102, 83, 0.4)',
+                        borderColor: colors.coral,
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f0f3f2' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // 6. Monthly Operations & Rescued Trend (Mixed Chart)
+    if (document.getElementById('chartMonthlyTrend')) {
+        new Chart(document.getElementById('chartMonthlyTrend'), {
+            type: 'bar',
+            data: {
+                labels: chartsData.monthly_trend.labels,
+                datasets: [
+                    {
+                        type: 'line',
+                        label: 'People Rescued',
+                        data: chartsData.monthly_trend.rescued,
+                        borderColor: colors.coral,
+                        backgroundColor: colors.coral,
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        fill: false,
+                        yAxisID: 'y1'
+                    },
+                    {
+                        type: 'bar',
+                        label: 'Rescue Missions',
+                        data: chartsData.monthly_trend.operations,
+                        backgroundColor: 'rgba(20, 125, 121, 0.65)',
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Missions Count', font: { size: 11 } },
+                        grid: { color: '#f0f3f2' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        beginAtZero: true,
+                        grid: { drawOnChartArea: false },
+                        title: { display: true, text: 'People Rescued', font: { size: 11 } }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
